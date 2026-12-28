@@ -5,6 +5,7 @@ using Unity.InferenceEngine;
 using Unity.VisualScripting;
 using UnityEditor.Search;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.Scripting.APIUpdating;
 using UnityEngine.UIElements;
 
@@ -19,9 +20,9 @@ public class Player : MonoBehaviour
 
     [Header("Movement")]
     //movement speed 
-    [SerializeField] private float moveSpeed = 7.5f;
-    [SerializeField] private float jumpForce = 12f;
-    [SerializeField] private float jumpTime = 0.35f;
+    [SerializeField] private float moveSpeed = 15f;
+    [SerializeField] private float jumpForce = 11f;
+    [SerializeField] private float jumpTime = 0.5f;
     
 
     [Header("Ground Check")]
@@ -34,6 +35,7 @@ public class Player : MonoBehaviour
     private bool isJumping;
     private bool isFalling;
     private float jumpTimeCounter;
+    private float defaultGravityScale;
 
     [Header("Direction")]
     [SerializeField] public bool isFacingRight = true;
@@ -55,15 +57,19 @@ public class Player : MonoBehaviour
             "Materials/NoFrictionOnJump"
         );
         
+        //get the default gravity for transition
+        defaultGravityScale = rb.gravityScale;
+
         //load Directions
         STartigDirectionCheck();
+        //perform a falling check and check for ground
+        IsGrounded();
     }
 
     private void Update()
     {
         Move();
         Jump();
-        //if(!isJumping) collision.sharedMaterial = null;
     }
     #endregion
 
@@ -94,6 +100,7 @@ public class Player : MonoBehaviour
             jumpTimeCounter = jumpTime;
             collision.sharedMaterial = airMaterial;  //apply air - friction = 0 so it dont stuck to the walls
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+            isFalling = false;
         }
 
         if (UserInput.instance.controles.Jumping.Jump.IsPressed())
@@ -108,6 +115,7 @@ public class Player : MonoBehaviour
             {
                 isJumping = false;
                 rb.sharedMaterial = null; //{remove air - friction = 0}
+                isFalling = true;
             }
         }
 
@@ -115,6 +123,13 @@ public class Player : MonoBehaviour
         {
             isJumping = false;
             rb.sharedMaterial = null; //{remove air - friction = 0}
+            isFalling = true;
+        }
+
+        //if player is falling increasing the velocity
+        if (rb.linearVelocityY < 0)
+        {
+            rb.gravityScale = defaultGravityScale * 1.3f;
         }
     }
     #endregion
@@ -176,8 +191,10 @@ public class Player : MonoBehaviour
                                     WhatIsGround);
         if(GroundHit.collider != null)
         {
+            isFalling = false;
             return true;
         }
+        isFalling = true;
         return false;
     }
     #endregion 
