@@ -1,4 +1,7 @@
+using NUnit.Framework;
 using Unity.AppUI.Redux.DevTools;
+using Unity.InferenceEngine;
+using Unity.VisualScripting;
 using UnityEditor.Search;
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
@@ -9,21 +12,42 @@ public class Player : MonoBehaviour
     [Header("ALL OBJECTS")]
     [SerializeField]public Rigidbody2D rb;
     [SerializeField] public Transform rightSide, leftSide;
+    [HideInInspector] private Collider2D collision;
 
     [Header("Movement")]
     //movement speed 
     [SerializeField] private float moveSpeed = 7.5f;
-    //catching input 
+    [SerializeField] private float jumpForce = 12f;
+    [SerializeField] private float jumpTime = 0.35f;
+    
+
+    [Header("Ground Check")]
+    [SerializeField] private LayerMask WhatIsGround;
+    [SerializeField] private float extraHight = 0.25f;
+
+    //catching input and calculation 
     private float moveInput;
+    private RaycastHit2D GroundHit;
+    private bool isJumping;
+    private bool isFalling;
+    private float jumpTimeCounter;
 
     [Header("Direction")]
     [SerializeField] public bool isFacingRight = true;
 
-
+    #region  Main
     private void Start()
     {
         //select the PLAYER as rigidBody
         rb = GetComponent<Rigidbody2D>();
+        //get the box collider of the player
+        collision = GetComponent<Collider2D>();
+        //get the layer mask for ground
+        WhatIsGround = LayerMask.GetMask("Ground");
+        //get left and right
+        rightSide = transform.Find("right");
+        leftSide = transform.Find("left");
+        
         //load Directions
         STartigDirectionCheck();
     }
@@ -31,8 +55,12 @@ public class Player : MonoBehaviour
     private void Update()
     {
         Move();
+        Jump();
     }
+    #endregion
 
+
+    #region Movement
     private void Move()
     {
         //read movement fromuser input
@@ -45,7 +73,40 @@ public class Player : MonoBehaviour
         //apply velocity to the player
         rb.linearVelocity = new Vector2(moveInput * 7.5f, rb.linearVelocity.y);
     }
+    #endregion
 
+
+    #region Jump
+    private void Jump()
+    {
+        //button was pressed and start jump
+        if (UserInput.instance.controles.Jumping.Jump.WasPressedThisFrame() && IsGrounded())
+        {
+            isJumping = true;
+            jumpTimeCounter = jumpTime;
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+        }
+        if (UserInput.instance.controles.Jumping.Jump.IsPressed())
+        {
+            if(jumpTimeCounter > 0 && isJumping)
+            {
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+                jumpTimeCounter -= Time.deltaTime;
+            }
+            else
+            {
+                isJumping = false;
+            }
+        }
+        if (UserInput.instance.controles.Jumping.Jump.WasReleasedThisFrame())
+        {
+            isJumping = false;
+        }
+    }
+    #endregion
+
+
+    #region  Directions
     //checking where the model is facing
     private void STartigDirectionCheck()
     {
@@ -87,5 +148,23 @@ public class Player : MonoBehaviour
             isFacingRight = !isFacingRight;
         }
     }
+    #endregion
 
+
+    #region  Ground Check
+    private bool IsGrounded()
+    {
+        GroundHit = Physics2D.BoxCast(collision.bounds.center, 
+                                    collision.bounds.size, 
+                                    0f,
+                                    Vector2.down, 
+                                    extraHight,
+                                    WhatIsGround);
+        if(GroundHit.collider != null)
+        {
+            return true;
+        }
+        return false;
+    }
+    #endregion 
 }
