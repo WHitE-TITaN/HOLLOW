@@ -1,3 +1,4 @@
+using Mono.Cecil;
 using NUnit.Framework;
 using Unity.AppUI.Redux.DevTools;
 using Unity.InferenceEngine;
@@ -10,9 +11,11 @@ using UnityEngine.UIElements;
 public class Player : MonoBehaviour
 {   
     [Header("ALL OBJECTS")]
-    [SerializeField]public Rigidbody2D rb;
+    [SerializeField] public Rigidbody2D rb;
     [SerializeField] public Transform rightSide, leftSide;
     [HideInInspector] private Collider2D collision;
+    [SerializeField] private PhysicsMaterial2D airMaterial;
+
 
     [Header("Movement")]
     //movement speed 
@@ -44,9 +47,13 @@ public class Player : MonoBehaviour
         collision = GetComponent<Collider2D>();
         //get the layer mask for ground
         WhatIsGround = LayerMask.GetMask("Ground");
-        //get left and right
+        //get left and right and Head
         rightSide = transform.Find("right");
         leftSide = transform.Find("left");
+        //physics metarial for air on jump {no Friction}
+        airMaterial = Resources.Load<PhysicsMaterial2D>(
+            "Materials/NoFrictionOnJump"
+        );
         
         //load Directions
         STartigDirectionCheck();
@@ -56,6 +63,7 @@ public class Player : MonoBehaviour
     {
         Move();
         Jump();
+        //if(!isJumping) collision.sharedMaterial = null;
     }
     #endregion
 
@@ -84,23 +92,29 @@ public class Player : MonoBehaviour
         {
             isJumping = true;
             jumpTimeCounter = jumpTime;
+            collision.sharedMaterial = airMaterial;  //apply air - friction = 0 so it dont stuck to the walls
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
         }
+
         if (UserInput.instance.controles.Jumping.Jump.IsPressed())
         {
             if(jumpTimeCounter > 0 && isJumping)
             {
+                collision.sharedMaterial = airMaterial;  //apply air - friction = 0 so it dont stuck to the walls
                 rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
                 jumpTimeCounter -= Time.deltaTime;
             }
             else
             {
                 isJumping = false;
+                rb.sharedMaterial = null; //{remove air - friction = 0}
             }
         }
+
         if (UserInput.instance.controles.Jumping.Jump.WasReleasedThisFrame())
         {
             isJumping = false;
+            rb.sharedMaterial = null; //{remove air - friction = 0}
         }
     }
     #endregion
