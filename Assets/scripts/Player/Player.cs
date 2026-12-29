@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Unity.AppUI.Redux.DevTools;
 using Unity.InferenceEngine;
 using Unity.VisualScripting;
+using UnityEditor.Build;
 using UnityEditor.Search;
 using UnityEngine;
 using UnityEngine.AI;
@@ -21,13 +22,20 @@ public class Player : MonoBehaviour
     [Header("Movement")]
     //movement speed 
     [SerializeField] private float moveSpeed = 15f;
-    [SerializeField] private float jumpForce = 11f;
-    [SerializeField] private float jumpTime = 0.5f;
+    [SerializeField] private float jumpForce = 12f;
+    [SerializeField] private float jumpTime = 0.35f;
     
 
     [Header("Ground Check")]
     [SerializeField] private LayerMask WhatIsGround;
     [SerializeField] private float extraHight = 0.25f;
+
+
+
+    private float coyoteCounter;
+    private float jumpBufferCounter;
+    private float jumpHoldCounter;
+    private bool variableJumpActive;
 
     //catching input and calculation 
     private float moveInput;
@@ -59,6 +67,7 @@ public class Player : MonoBehaviour
         
         //get the default gravity for transition
         defaultGravityScale = rb.gravityScale;
+        collision.sharedMaterial = airMaterial;  //apply air - friction = 0 so it dont stuck to the walls
 
         //load Directions
         STartigDirectionCheck();
@@ -85,7 +94,7 @@ public class Player : MonoBehaviour
             TurnCheck();
         }
         //apply velocity to the player
-        rb.linearVelocity = new Vector2(moveInput * 7.5f, rb.linearVelocity.y);
+        rb.linearVelocity = new Vector2(moveInput * moveSpeed, rb.linearVelocity.y);
     }
     #endregion
 
@@ -107,14 +116,13 @@ public class Player : MonoBehaviour
         {
             if(jumpTimeCounter > 0 && isJumping)
             {
-                collision.sharedMaterial = airMaterial;  //apply air - friction = 0 so it dont stuck to the walls
-                rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x + 2f, jumpForce);
                 jumpTimeCounter -= Time.deltaTime;
             }
             else
             {
                 isJumping = false;
-                collision.sharedMaterial = null; //{remove air - friction = 0}
+                //collision.sharedMaterial = null; //{remove air - friction = 0}
                 isFalling = true;
             }
         }
@@ -129,7 +137,11 @@ public class Player : MonoBehaviour
         //if player is falling increasing the velocity
         if (rb.linearVelocityY < 0)
         {
-            rb.gravityScale = defaultGravityScale * 1.3f;
+            rb.gravityScale = defaultGravityScale * 1.5f;
+        }
+        else
+        {
+            rb.gravityScale = defaultGravityScale;
         }
     }
     #endregion

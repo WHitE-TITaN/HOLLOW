@@ -635,6 +635,7 @@ GameObject:
   - component: {fileID: 1090613954}
   - component: {fileID: 1090613953}
   - component: {fileID: 1090613955}
+  - component: {fileID: 1090613956}
   m_Layer: 0
   m_Name: PLAYER
   m_TagString: Player
@@ -689,12 +690,12 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: -1668605083840083014, guid: 3d2b45df96398ff43bece8d8eef76bdc, type: 3}
+  m_Sprite: {fileID: -1668605083840083014, guid: c6442fc89a44c0e4b87ded38300f95a0, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.63, y: 3.32}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -709,7 +710,7 @@ Transform:
   m_GameObject: {fileID: 1090613949}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.051, y: 4.68, z: 0}
+  m_LocalPosition: {x: 1.13, y: 4.33, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -755,8 +756,8 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 2.03, y: 3.36}
-    newSize: {x: 1, y: 1}
+    oldSize: {x: 1.63, y: 3.32}
+    newSize: {x: 1.63, y: 3.32}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -778,7 +779,7 @@ Rigidbody2D:
   m_Mass: 1
   m_LinearDamping: 0
   m_AngularDamping: 0.05
-  m_GravityScale: 7
+  m_GravityScale: 7.3
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -806,14 +807,36 @@ MonoBehaviour:
   rightSide: {fileID: 522459433}
   leftSide: {fileID: 1127923127}
   airMaterial: {fileID: 0}
-  moveSpeed: 7.5
-  jumpForce: 12
+  moveSpeed: 15
+  jumpForce: 11
   jumpTime: 0.5
   WhatIsGround:
     serializedVersion: 2
     m_Bits: 0
   extraHight: 0.25
   isFacingRight: 1
+--- !u!95 &1090613956
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1090613949}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 8c68cc50be32d4d4eadc22049ae0866d, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1127923126
 GameObject:
   m_ObjectHideFlags: 0
