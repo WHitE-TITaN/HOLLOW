@@ -114,7 +114,7 @@ public class Player : MonoBehaviour
             else
             {
                 isJumping = false;
-                rb.sharedMaterial = null; //{remove air - friction = 0}
+                collision.sharedMaterial = null; //{remove air - friction = 0}
                 isFalling = true;
             }
         }
