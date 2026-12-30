@@ -1,5 +1,6 @@
 using Mono.Cecil;
 using NUnit.Framework;
+using TMPro;
 using Unity.AppUI.Redux.DevTools;
 using Unity.InferenceEngine;
 using Unity.VisualScripting;
@@ -7,6 +8,8 @@ using UnityEditor.Build;
 using UnityEditor.Search;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Analytics;
+using UnityEngine.Rendering;
 using UnityEngine.Scripting.APIUpdating;
 using UnityEngine.UIElements;
 
@@ -22,8 +25,9 @@ public class Player : MonoBehaviour
     [Header("Movement")]
     //movement speed 
     [SerializeField] private float moveSpeed = 15f;
-    [SerializeField] private float jumpForce = 12f;
+    [SerializeField] private float jumpForce = 15f;
     [SerializeField] private float jumpTime = 0.35f;
+    [SerializeField] private float maxBufferTime = 1f;
     
 
     [Header("Ground Check")]
@@ -31,11 +35,6 @@ public class Player : MonoBehaviour
     [SerializeField] private float extraHight = 0.25f;
 
 
-
-    private float coyoteCounter;
-    private float jumpBufferCounter;
-    private float jumpHoldCounter;
-    private bool variableJumpActive;
 
     //catching input and calculation 
     private float moveInput;
@@ -99,24 +98,46 @@ public class Player : MonoBehaviour
     #endregion
 
 
+
     #region Jump
     private void Jump()
     {
+        float jumpBuffer_timer = 0f;
         //button was pressed and start jump
-        if (UserInput.instance.controles.Jumping.Jump.WasPressedThisFrame() && IsGrounded())
+        // if (UserInput.instance.controles.Jumping.Jump.WasPressedThisFrame() && IsGrounded())
+        // {
+        //     isJumping = true;
+        //     jumpTimeCounter = jumpTime;
+        //     collision.sharedMaterial = airMaterial;  //apply air - friction = 0 so it dont stuck to the walls
+        //     rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+        //     isFalling = false;
+        // } 
+        #region Jump Buffer
+        if (UserInput.instance.controles.Jumping.Jump.WasPressedThisFrame())
         {
-            isJumping = true;
-            jumpTimeCounter = jumpTime;
-            collision.sharedMaterial = airMaterial;  //apply air - friction = 0 so it dont stuck to the walls
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
-            isFalling = false;
+            jumpBuffer_timer = maxBufferTime;
         }
+        else
+        {
+            jumpBuffer_timer -= Time.deltaTime;
+        }
+
+        if(IsGrounded() && jumpBuffer_timer >= 0)
+        {
+            isFalling = false;
+            isJumping = true;
+            jumpTimeCounter = jumpTime;   
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+        }
+        #endregion
+
+
 
         if (UserInput.instance.controles.Jumping.Jump.IsPressed())
         {
             if(jumpTimeCounter > 0 && isJumping)
             {
-                rb.linearVelocity = new Vector2(rb.linearVelocity.x + 2f, jumpForce);
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
                 jumpTimeCounter -= Time.deltaTime;
             }
             else
@@ -127,22 +148,22 @@ public class Player : MonoBehaviour
             }
         }
 
+
+
         if (UserInput.instance.controles.Jumping.Jump.WasReleasedThisFrame())
         {
             isJumping = false;
-            rb.sharedMaterial = null; //{remove air - friction = 0}
+            //rb.sharedMaterial = null; //{remove air - friction = 0}
             isFalling = true;
+            if (rb.linearVelocity.y > 0 ) 
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * 0.5f);
         }
 
         //if player is falling increasing the velocity
-        if (rb.linearVelocityY < 0)
-        {
-            rb.gravityScale = defaultGravityScale * 1.5f;
-        }
-        else
-        {
-            rb.gravityScale = defaultGravityScale;
-        }
+        rb.gravityScale =  rb.linearVelocityY < 0 ?
+                                defaultGravityScale * 1.5f : 
+                                defaultGravityScale;
+        
     }
     #endregion
 
