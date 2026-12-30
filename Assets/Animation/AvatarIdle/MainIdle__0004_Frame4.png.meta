@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 3d2b45df96398ff43bece8d8eef76bdc
+guid: b68538f354cd84a47ace41248137a062
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1668605083840083014
-    second: Assets Knight_0
+      213: 1699904529915285555
+    second: MainIdle__0004_Frame4_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,13 +113,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Assets Knight_0
+      name: MainIdle__0004_Frame4_0
       rect:
         serializedVersion: 2
-        x: 28
-        y: 101
-        width: 203
-        height: 336
+        x: 0
+        y: 0
+        width: 145
+        height: 285
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: abb0d43548ce7d8e0800000000000000
-      internalID: -1668605083840083014
+      spriteID: 3309da9d926479710800000000000000
+      internalID: 1699904529915285555
       vertices: []
       indices: 
       edges: []
@@ -148,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Assets Knight_0: -1668605083840083014
+      MainIdle__0004_Frame4_0: 1699904529915285555
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
