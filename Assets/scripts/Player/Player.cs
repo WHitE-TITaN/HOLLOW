@@ -3,6 +3,7 @@ using NUnit.Framework;
 using TMPro;
 using Unity.AppUI.Redux.DevTools;
 using Unity.InferenceEngine;
+using Unity.Mathematics;
 using Unity.VisualScripting;
 using UnityEditor.Build;
 using UnityEditor.Search;
@@ -26,13 +27,17 @@ public class Player : MonoBehaviour
     //movement speed 
     [SerializeField] private float moveSpeed = 15f;
     [SerializeField] private float jumpForce = 15f;
+    [SerializeField] private float coyote_time = 0.3f;
     [SerializeField] private float jumpTime = 0.35f;
+    [SerializeField] private bool offEdgeJump, canUseOffSet;
     [SerializeField] private float maxBufferTime = 1f;
     
 
     [Header("Ground Check")]
     [SerializeField] private LayerMask WhatIsGround;
+    [HideInInspector] public bool isGrounded;
     [SerializeField] private float extraHight = 0.25f;
+    
 
 
 
@@ -40,6 +45,7 @@ public class Player : MonoBehaviour
     private float moveInput;
     private RaycastHit2D GroundHit;
     private bool isJumping;
+    private float coyoteCounter;
     private bool isFalling;
     private float jumpTimeCounter;
     private float defaultGravityScale;
@@ -74,16 +80,35 @@ public class Player : MonoBehaviour
         IsGrounded();
     }
 
+
     private void Update()
     {
+        isGrounded = IsGrounded();
         Move();
         Jump();
     }
-    #endregion
 
 
-    #region Movement
-    private void Move()
+    private void FixedUpdate()
+    {
+        //check if the player is grounded and apply coyote time 
+        if (isGrounded)
+        {
+            coyoteCounter = coyote_time;
+            canUseOffSet = true;
+            isFalling = false;
+        }
+        else
+        {
+            coyoteCounter = Mathf.Max(0f, coyoteCounter - Time.deltaTime);
+            isFalling = rb.linearVelocity.y < 0f;
+        }
+    }
+  #endregion
+
+
+  #region Movement
+  private void Move()
     {
         //read movement fromuser input
         moveInput = UserInput.instance.moveInput.x;
@@ -103,28 +128,23 @@ public class Player : MonoBehaviour
     private void Jump()
     {
         float jumpBuffer_timer = 0f;
-        //button was pressed and start jump
-        // if (UserInput.instance.controles.Jumping.Jump.WasPressedThisFrame() && IsGrounded())
-        // {
-        //     isJumping = true;
-        //     jumpTimeCounter = jumpTime;
-        //     collision.sharedMaterial = airMaterial;  //apply air - friction = 0 so it dont stuck to the walls
-        //     rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
-        //     isFalling = false;
-        // } 
-        #region Jump Buffer
+        
+        #region Jump Buffer=
         if (UserInput.instance.controles.Jumping.Jump.WasPressedThisFrame())
         {
             jumpBuffer_timer = maxBufferTime;
         }
         else
         {
-            jumpBuffer_timer -= Time.deltaTime;
+            jumpBuffer_timer = Mathf.Max(0f, jumpBuffer_timer - Time.deltaTime);
         }
 
-        if(IsGrounded() && jumpBuffer_timer >= 0)
+        //
+        if(coyoteCounter > 0f && canUseOffSet && isGrounded && jumpBuffer_timer > 0)
         {
+            canUseOffSet = false;
             isFalling = false;
+            coyoteCounter = 0f;
             isJumping = true;
             jumpTimeCounter = jumpTime;   
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
@@ -222,13 +242,8 @@ public class Player : MonoBehaviour
                                     Vector2.down, 
                                     extraHight,
                                     WhatIsGround);
-        if(GroundHit.collider != null)
-        {
-            isFalling = false;
-            return true;
-        }
-        isFalling = true;
-        return false;
+        return GroundHit.collider != null;
+       
     }
     #endregion 
 }
